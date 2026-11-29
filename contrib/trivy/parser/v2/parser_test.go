@@ -37,8 +37,18 @@ func TestParse(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", testcase, err)
 		}
-		if len(actual.ScannedCves) != len(v.expected.ScannedCves) {
-			t.Errorf("test: %s, got %d CVEs, want %d", testcase, len(actual.ScannedCves), len(v.expected.ScannedCves))
+
+		diff, equal := messagediff.PrettyDiff(
+			v.expected,
+			actual,
+			messagediff.IgnoreStructField("ScannedAt"),
+			messagediff.IgnoreStructField("Title"),
+			messagediff.IgnoreStructField("Summary"),
+			messagediff.IgnoreStructField("LastModified"),
+			messagediff.IgnoreStructField("Published"),
+		)
+		if !equal {
+			t.Errorf("test: %s, diff %s", testcase, diff)
 		}
 
 		assertCanonicalContents(t, testcase, actual)
