@@ -243,7 +243,8 @@ func mergeTrivySeverity(contentType models.CveContentType, current, incoming str
 		return incoming
 	}
 	if contentType != models.CveContentType("trivy:debian") {
-		if trivySeverityRank(incoming) > trivySeverityRank(current) {
+		incomingRank, currentRank := trivySeverityRank(incoming), trivySeverityRank(current)
+		if incomingRank > currentRank || (incomingRank == currentRank && incoming < current) {
 			return incoming
 		}
 		return current
