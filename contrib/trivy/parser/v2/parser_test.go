@@ -12,18 +12,23 @@ import (
 func TestParse(t *testing.T) {
 	cases := map[string]struct {
 		vulnJSON []byte
+		expected *models.ScanResult
 	}{
 		"image redis": {
 			vulnJSON: redisTrivy,
+			expected: redisSR,
 		},
 		"image struts": {
 			vulnJSON: strutsTrivy,
+			expected: strutsSR,
 		},
 		"image osAndLib": {
 			vulnJSON: osAndLibTrivy,
+			expected: osAndLibSR,
 		},
 		"image osAndLib2": {
 			vulnJSON: osAndLib2Trivy,
+			expected: osAndLib2SR,
 		},
 	}
 
@@ -31,6 +36,19 @@ func TestParse(t *testing.T) {
 		actual, err := ParserV2{}.Parse(v.vulnJSON)
 		if err != nil {
 			t.Errorf("%s", err)
+		}
+
+		diff, equal := messagediff.PrettyDiff(
+			v.expected,
+			actual,
+			messagediff.IgnoreStructField("ScannedAt"),
+			messagediff.IgnoreStructField("Title"),
+			messagediff.IgnoreStructField("Summary"),
+			messagediff.IgnoreStructField("LastModified"),
+			messagediff.IgnoreStructField("Published"),
+		)
+		if !equal {
+			t.Errorf("test: %s, diff %s", testcase, diff)
 		}
 
 		assertCanonicalContents(t, testcase, actual)
